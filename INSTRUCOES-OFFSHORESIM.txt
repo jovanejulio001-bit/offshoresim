@@ -1,16 +1,20 @@
 OFFSHORESIM — APLICAÇÃO DAS CORRECÇÕES AO GITHUB
 
-O QUE ACONTECEU
-O commit actual do teu GitHub é f3730d9. Ele contém ficheiros `.patch` e instruções, mas ainda conserva a versão antiga em `assets/index.html`, `js/game.js` e `css/style.css`. Guardar um patch no repositório não altera o jogo; é necessário aplicá-lo ao clone local.
+PORQUE O SITE AINDA ESTÁ LENTO
+Verifiquei https://offshoresim.vercel.app/. A página publicada ainda contém a versão antiga, com Three.js r128 e o ciclo de renderização antigo. O commit `8a633e7` do GitHub adicionou o ficheiro do patch e estas instruções, mas não alterou os ficheiros fonte do jogo. Por isso, o Vercel continua a publicar o código antigo.
 
-FICHEIRO CERTO PARA ESTE REPOSITÓRIO
-Usa `offshoresim-github-update.patch`. Este patch foi preparado especificamente para o commit f3730d9. Aplica as correcções reais ao código do jogo e remove a versão antiga duplicada. Os ficheiros `.patch` e instruções anteriormente guardados no repositório ficam lá; não são executados pelo jogo e não o afectam.
+FICHEIRO A APLICAR
+Usa `offshoresim-github-update.patch`, incluído neste ZIP. O patch foi verificado para o commit `8a633e7`; remove a versão antiga duplicada e aplica as correcções ao jogo 3D. Guardar/carregar o patch no GitHub não o executa: é preciso aplicá-lo ao clone local do repositório.
 
-COMO APLICAR
+PASSOS
 1. Descarrega e descompacta este ZIP.
-2. No computador, abre o clone local do repositório `offshoresim` com GitHub Desktop (ou outro cliente Git) e actualiza-o para o commit mais recente.
-3. Abre um terminal na pasta principal desse clone. Confirma a base com `git rev-parse --short HEAD`; deve aparecer `f3730d9`.
-4. Copia `offshoresim-github-update.patch` para essa pasta e executa primeiro:
+2. Abre o clone local `offshoresim` no GitHub Desktop (ou outro cliente Git) e actualiza a branch `main`.
+3. Abre um terminal na pasta principal do clone e confirma a base:
+
+   git rev-parse --short HEAD
+
+   Deve aparecer `8a633e7` (ou o commit mais recente, se o repositório tiver avançado depois desta instrução).
+4. Copia `offshoresim-github-update.patch` para essa pasta. Primeiro testa:
 
    git apply --check offshoresim-github-update.patch
 
@@ -18,13 +22,14 @@ COMO APLICAR
 
    git apply offshoresim-github-update.patch
 
-6. Volta ao GitHub Desktop, revê as alterações, cria um commit e faz Push. Depois, espera que o alojamento do jogo volte a publicar a versão.
+6. No GitHub Desktop, revê as alterações, cria um commit e faz Push para `main`. Não envies o ficheiro `.patch` como outro commit; o commit tem de conter as alterações ao código do jogo.
+7. Aguarda a conclusão do novo deploy no Vercel. Depois abre o site e testa de novo. O patch ainda não foi enviado para GitHub/Vercel por este ambiente.
 
 IMPORTANTE
-Não carregues o ZIP nem o `.patch` para a página do GitHub. O patch deve ser aplicado ao clone local com `git apply`. Se o passo 4 indicar erro ou o commit não for `f3730d9`, não forces a aplicação: envia o commit que aparece no teu clone.
+Não carregues o ZIP nem o `.patch` para a página do GitHub como substitutos do código. Se `git apply --check` indicar erro, ou a base não for `8a633e7` nem um commit posterior, não forces a aplicação; envia o SHA que aparece no teu clone.
 
-O QUE É MANTIDO/2D
-O cenário industrial e os objectos principais continuam em 3D. O HUD, menus e controlos permanecem 2D por cima do jogo; os monitores, placas e marcações do convés usam superfícies planas dentro da cena 3D, como acontece normalmente num jogo 3D.
+O QUE CONTINUA 2D
+O HUD, os menus e os controlos ficam 2D por cima do jogo, como é normal num jogo 3D. Monitores, placas e marcações do convés podem ser superfícies planas colocadas dentro da cena 3D.
 
 OPTIMIZAÇÕES E VALIDAÇÃO
-O patch reduz o custo gráfico do perfil baixo, simplifica as ondas do oceano, actualiza os monitores 3D com menos frequência e limita trabalho excessivo após frames atrasados. Mantém HUD, menus, controlos e cenário 3D. Na cópia de desenvolvimento, passaram 9 testes, TypeScript (`tsc --noEmit`) e a build de produção. O desempenho final depende do dispositivo e do navegador, pelo que precisa de ser confirmado no equipamento onde jogas.
+As alterações reduzem o custo gráfico no perfil baixo, simplificam as ondas do oceano, actualizam os monitores 3D com menos frequência e limitam trabalho excessivo após frames atrasados. Na cópia de desenvolvimento passaram 9 testes, TypeScript (`tsc --noEmit`) e a build de produção. Ainda não medi FPS no teu dispositivo; o resultado final depende do equipamento e do navegador.
