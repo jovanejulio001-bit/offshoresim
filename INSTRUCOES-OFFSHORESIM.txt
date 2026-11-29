@@ -1,37 +1,30 @@
-OFFSHORESIM — PACOTE DE CORRECÇÕES E OPTIMIZAÇÕES
+OFFSHORESIM — APLICAÇÃO DAS CORRECÇÕES AO GITHUB
 
-Conteúdo deste ZIP:
-- offshoresim-fixes.patch — pacote completo contra a versão base b16ea60: remoção da versão antiga/duplicada, correcções anteriores e optimizações de desempenho.
-- offshoresim-performance.patch — apenas as optimizações de desempenho, para aplicar sobre a primeira versão das correcções já aplicada.
-- INSTRUCOES-OFFSHORESIM.txt — este guia.
+O QUE ACONTECEU
+O commit actual do teu GitHub é f3730d9. Ele contém ficheiros `.patch` e instruções, mas ainda conserva a versão antiga em `assets/index.html`, `js/game.js` e `css/style.css`. Guardar um patch no repositório não altera o jogo; é necessário aplicá-lo ao clone local.
 
-QUAL PATCH USAR
-- Se ainda não aplicaste o primeiro pacote: usa `offshoresim-fixes.patch` num clone limpo da versão base b16ea60.
-- Se já aplicaste o primeiro pacote e ainda não aplicaste estas optimizações: usa apenas `offshoresim-performance.patch`.
-- Não apliques os dois patches no mesmo clone.
+FICHEIRO CERTO PARA ESTE REPOSITÓRIO
+Usa `offshoresim-github-update.patch`. Este patch foi preparado especificamente para o commit f3730d9. Aplica as correcções reais ao código do jogo e remove a versão antiga duplicada. Os ficheiros `.patch` e instruções anteriormente guardados no repositório ficam lá; não são executados pelo jogo e não o afectam.
 
 COMO APLICAR
-1. Descompacta este ZIP.
-2. Abre um terminal na pasta principal do teu clone do repositório `offshoresim`.
-3. Copia para essa pasta o patch indicado acima, ou usa o caminho completo.
-4. Executa, por exemplo, para o pacote completo:
+1. Descarrega e descompacta este ZIP.
+2. No computador, abre o clone local do repositório `offshoresim` com GitHub Desktop (ou outro cliente Git) e actualiza-o para o commit mais recente.
+3. Abre um terminal na pasta principal desse clone. Confirma a base com `git rev-parse --short HEAD`; deve aparecer `f3730d9`.
+4. Copia `offshoresim-github-update.patch` para essa pasta e executa primeiro:
 
-   git apply offshoresim-fixes.patch
+   git apply --check offshoresim-github-update.patch
 
-   Para a actualização incremental, substitui o nome pelo `offshoresim-performance.patch`.
+5. Se não aparecer erro, aplica:
 
-5. Confirma as alterações e publica-as no GitHub com GitHub Desktop ou com os comandos git habituais.
+   git apply offshoresim-github-update.patch
+
+6. Volta ao GitHub Desktop, revê as alterações, cria um commit e faz Push. Depois, espera que o alojamento do jogo volte a publicar a versão.
 
 IMPORTANTE
-Não carregues o ZIP nem um ficheiro `.patch` directamente para o GitHub como se fossem ficheiros do jogo. O patch tem de ser aplicado ao clone local com `git apply`. Se já fizeste alterações manuais ou o patch incremental der erro, não forces a aplicação: envia-me o commit que aparece no GitHub para eu preparar o patch para essa versão.
+Não carregues o ZIP nem o `.patch` para a página do GitHub. O patch deve ser aplicado ao clone local com `git apply`. Se o passo 4 indicar erro ou o commit não for `f3730d9`, não forces a aplicação: envia o commit que aparece no teu clone.
 
-OPTIMIZAÇÕES DESTA VERSÃO
-O perfil de qualidade baixa reduz o número de píxeis renderizados e a geometria/cálculo das ondas do oceano. Os monitores 3D passam a usar texturas mais pequenas e actualizações menos frequentes quando estão fora da cabine. O movimento limita o trabalho de recuperação após frames muito atrasados, e a verificação de obstáculos da câmara ignora colisores fora do trajecto. HUD, menus, controlos e cenário 3D foram mantidos.
+O QUE É MANTIDO/2D
+O cenário industrial e os objectos principais continuam em 3D. O HUD, menus e controlos permanecem 2D por cima do jogo; os monitores, placas e marcações do convés usam superfícies planas dentro da cena 3D, como acontece normalmente num jogo 3D.
 
-VALIDAÇÃO REALIZADA
-- 9 testes passaram.
-- TypeScript (`tsc --noEmit`) passou.
-- ESLint focado nos quatro ficheiros alterados passou com a regra Prettier desactivada; a configuração Prettier do projecto assinala formatação pré-existente nesses ficheiros.
-- Build de produção passou.
-
-A lentidão real depende também do dispositivo e do navegador. Este pacote optimiza o código, mas o FPS no teu equipamento só pode ser confirmado ao testar o jogo depois de aplicares o patch.
+OPTIMIZAÇÕES E VALIDAÇÃO
+O patch reduz o custo gráfico do perfil baixo, simplifica as ondas do oceano, actualiza os monitores 3D com menos frequência e limita trabalho excessivo após frames atrasados. Mantém HUD, menus, controlos e cenário 3D. Na cópia de desenvolvimento, passaram 9 testes, TypeScript (`tsc --noEmit`) e a build de produção. O desempenho final depende do dispositivo e do navegador, pelo que precisa de ser confirmado no equipamento onde jogas.
