@@ -1,0 +1,23 @@
+OFFSHORESIM — PACOTE DE CORRECÇÕES
+
+Conteúdo deste ZIP:
+- offshoresim-fixes.patch — ficheiro com as alterações ao projecto.
+
+FICHEIRO A APLICAR
+O ficheiro a aplicar ao repositório é `offshoresim-fixes.patch`.
+
+COMO APLICAR
+1. Descompacta este ZIP.
+2. Abre um terminal na pasta principal do teu clone do repositório `offshoresim`.
+3. Copia `offshoresim-fixes.patch` para essa pasta ou indica o caminho completo no comando.
+4. Executa:
+
+   git apply offshoresim-fixes.patch
+
+5. Confirma as alterações e publica-as no GitHub com GitHub Desktop ou com os comandos git habituais.
+
+IMPORTANTE
+Não carregues o ZIP nem o ficheiro `.patch` directamente para o repositório GitHub como se fossem ficheiros do jogo. Isso apenas guardaria o arquivo no repositório; não aplicaria as alterações. O patch foi preparado para a versão base `b16ea60`.
+
+VALIDAÇÃO REALIZADA
+O patch foi aplicado com sucesso numa cópia limpa dessa versão base. Os testes, o typecheck, o ESLint focado e a build passaram.
