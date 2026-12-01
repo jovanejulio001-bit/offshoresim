@@ -45,6 +45,7 @@ export function TouchControls() {
                 <button onClick={() => (input.dist = Math.max(2.2, input.dist - 1.5))} className="hud-btn h-11 w-11 font-hud text-lg">＋</button>
                 <button onClick={() => (input.dist = Math.min(12, input.dist + 1.5))} className="hud-btn h-11 w-11 font-hud text-lg">－</button>
               </div>
+              <button onClick={() => { input.greet = true; }} aria-label="Cumprimentar" title="Cumprimentar" className="hud-btn h-20 w-20 font-hud text-xs font-bold uppercase">Acenar</button>
               <button onClick={() => setSprint((s) => !s)} className={`hud-btn h-20 w-20 font-hud text-xs font-bold uppercase ${sprint ? "border-primary text-primary" : ""}`}>Correr</button>
             </div>
           </div>

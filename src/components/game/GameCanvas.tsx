@@ -49,6 +49,7 @@ export default function GameCanvas() {
         if (e.code === "KeyE") standUp();
         return;
       }
+      if (e.code === "KeyG" && !e.repeat) input.greet = true;
       input.keys.add(e.code);
       if (e.code === "KeyE" && !e.repeat && ui.prompt) interact(ui.prompt.id);
     };
@@ -56,7 +57,7 @@ export default function GameCanvas() {
       input.keys.delete(e.code);
       if (["KeyW", "KeyS", "ArrowUp", "ArrowDown"].includes(e.code) && input.leverKey !== 0) { input.leverKey = 0; S.lever = 0; }
     };
-    const blur = () => { input.keys.clear(); input.leverKey = 0; S.lever = 0; };
+    const blur = () => { input.keys.clear(); input.leverKey = 0; input.greet = false; S.lever = 0; };
     const lockChange = () => { if (!document.pointerLockElement && useGame.getState().mode === "explore" && !useGame.getState().account && lockedOnce.current) useGame.getState().set({ paused: true }); };
     const lockedOnce = { current: false };
     const mm = (e: MouseEvent) => {
@@ -72,7 +73,7 @@ export default function GameCanvas() {
     <div ref={wrap} className="fixed inset-0 select-none overflow-hidden bg-background touch-none">
       <Canvas
         shadows={quality === "high" ? { type: THREE.PCFSoftShadowMap } : false}
-        dpr={quality === "high" ? [1, 1.75] : [0.75, 1]}
+        dpr={quality === "high" ? [1, 1.75] : [0.6, 0.75]}
         camera={{ fov: 62, near: 0.1, far: 2500, position: [12, 3, 26] }}
         gl={{ antialias: quality === "high", powerPreference: "high-performance" }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; wrap.current?.setAttribute("data-scene-ready", "1"); }}

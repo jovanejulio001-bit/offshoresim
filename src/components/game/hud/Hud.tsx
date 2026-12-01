@@ -91,7 +91,7 @@ export function Hud() {
       {/* keyboard hints (desktop) */}
       {mode === "explore" && (
         <div className="absolute bottom-3 left-3 hidden gap-2 text-[11px] text-foreground/80 md:flex">
-          {[["WASD", "Mover"], ["Shift", "Correr"], ["Rato", "Câmara"], ["Roda", "Zoom"], ["E", "Interagir"], ["Esc", "Pausa"]].map(([k, l]) => (
+          {[ ["WASD", "Mover"], ["Shift", "Correr"], ["G", "Cumprimentar"], ["Rato", "Câmara"], ["Roda", "Zoom"], ["E", "Interagir"], ["Esc", "Pausa"]].map(([k, l]) => (
             <span key={k} className="hud-panel flex items-center gap-1.5 px-2 py-1"><b className="font-hud text-primary">{k}</b>{l}</span>
           ))}
         </div>

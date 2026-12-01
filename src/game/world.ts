@@ -67,7 +67,36 @@ export function tryMove(p: { x: number; y: number; z: number }, dx: number, dz: 
     if (blocked(nx, nz, g)) return false;
     p.x = nx; p.z = nz; p.y = g; return true;
   };
-  if (!attempt(p.x + dx, p.z + dz)) { attempt(p.x + dx, p.z) || attempt(p.x, p.z + dz); }
+  if (!attempt(p.x + dx, p.z + dz)) {
+    if (!attempt(p.x + dx, p.z)) attempt(p.x, p.z + dz);
+  }
+}
+
+/** Recover bounded frame time in collision-safe slices instead of slowing movement when rendering hitches. */
+export function advancePlayerMovement(
+  p: { x: number; y: number; z: number; heading: number; speed: number },
+  direction: { x: number; z: number },
+  sprint: boolean,
+  elapsed: number,
+) {
+  const dt = Math.max(0, Math.min(elapsed, 0.5));
+  const steps = Math.max(1, Math.ceil(dt / 0.05));
+  const subDt = dt / steps;
+  const directionLength = Math.hypot(direction.x, direction.z);
+  const magnitude = Math.min(1, directionLength);
+  const directionX = directionLength > 0 ? direction.x / directionLength : 0;
+  const directionZ = directionLength > 0 ? direction.z / directionLength : 0;
+  const targetSpeed = magnitude > 0.05 ? (sprint ? 5.8 : 2.6) * magnitude : 0;
+  if (magnitude > 0.05) p.heading = Math.atan2(direction.x, direction.z);
+
+  for (let i = 0; i < steps; i++) {
+    p.speed += (targetSpeed - p.speed) * Math.min(1, subDt * (targetSpeed > p.speed ? 6 : 10));
+    if (magnitude > 0.05) {
+      tryMove(p, directionX * p.speed * subDt, directionZ * p.speed * subDt);
+    } else if (p.speed > 0.05) {
+      tryMove(p, Math.sin(p.heading) * p.speed * subDt, Math.cos(p.heading) * p.speed * subDt);
+    }
+  }
 }
 
 export function insideDoghouse(x: number, z: number, y: number) {

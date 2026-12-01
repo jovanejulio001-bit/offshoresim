@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { S, clamp } from "@/game/sim";
-import { DOGHOUSE as DH, DOOR, CHAIR, FLOOR_Y as F, doorState } from "@/game/world";
+import { DOGHOUSE as DH, DOOR, CHAIR, FLOOR_Y as F, doorState, insideDoghouse } from "@/game/world";
 import { drawMonitor } from "@/game/draw";
-import { input, useGame } from "@/game/store";
+import { input, player, useGame } from "@/game/store";
 import { tex } from "./textures";
 import { Sign } from "./Platform";
 
@@ -143,7 +143,8 @@ export function Doghouse() {
   const door = useRef<THREE.Group>(null), lever = useRef<THREE.Group>(null), beacon = useRef<THREE.Mesh>(null), bl = useRef<THREE.PointLight>(null);
   const needles = useRef<THREE.Mesh[]>([]);
   const mode = useGame((s) => s.mode);
-  const screens = useMemo(() => [0, 1, 2].map(() => { const c = document.createElement("canvas"); c.width = 640; c.height = 400; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t, g: c.getContext("2d")! }; }), []);
+  const quality = useGame((s) => s.quality);
+  const screens = useMemo(() => [0, 1, 2].map(() => { const c = document.createElement("canvas"); c.width = quality === "high" ? 640 : 400; c.height = quality === "high" ? 400 : 250; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t, g: c.getContext("2d")! }; }), [quality]);
   const acc = useRef(0), drag = useRef<{ y: number } | null>(null);
   const M = useMemo(() => ({ wall: std("#c9a326", { map: tex.container(), metalness: 0.35, roughness: 0.75 }), roof: std("#8b938c"), frame: std("#3a4046"), floor: std("#4a5258", { roughness: 0.8 }), desk: std("#2b3237"), chair: std("#1e2226", { roughness: 0.7 }), seat: std("#3b3f44", { roughness: 0.9 }), glass: new THREE.MeshPhysicalMaterial({ color: "#a9c6d3", transmission: 0.85, roughness: 0.05, thickness: 0.05, transparent: true, opacity: 0.35 }), knob: std("#d43a2a"), door: std("#b8931f", { map: tex.container(), roughness: 0.8 }), metal: std("#c9cdd0", { metalness: 0.9, roughness: 0.25 }) }), []);
 
@@ -165,7 +166,9 @@ export function Doghouse() {
     if (beacon.current) (beacon.current.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 3 : 0.2;
     if (bl.current) bl.current.intensity = on ? 8 : 0;
     acc.current += dt;
-    if (acc.current > 0.25) { acc.current = 0; screens.forEach((s, i) => { drawMonitor(s.g, 640, 400, i); s.t.needsUpdate = true; }); }
+    const nearScreens = mode === "seated" || insideDoghouse(player.x, player.z, player.y) || (player.x - 11.5) ** 2 + (player.z + 1) ** 2 < 18 ** 2;
+    const refresh = quality === "high" ? 0.25 : nearScreens ? 0.5 : 1;
+    if (acc.current >= refresh) { acc.current = 0; screens.forEach((s, i) => { drawMonitor(s.g, s.c.width, s.c.height, i); s.t.needsUpdate = true; }); }
   });
 
   const X0 = DH.x0, X1 = DH.x1, Z0 = DH.z0, Z1 = DH.z1, H = DH.h, cxm = (X0 + X1) / 2, czm = (Z0 + Z1) / 2;
