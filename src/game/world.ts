@@ -72,7 +72,7 @@ export function tryMove(p: { x: number; y: number; z: number }, dx: number, dz: 
   }
 }
 
-/** Recover bounded frame time in collision-safe slices instead of slowing movement when rendering hitches. */
+/** Recover bounded frame time in collision-safe slices with smooth acceleration, braking and turns. */
 export function advancePlayerMovement(
   p: { x: number; y: number; z: number; heading: number; speed: number },
   direction: { x: number; z: number },
@@ -87,16 +87,25 @@ export function advancePlayerMovement(
   const directionX = directionLength > 0 ? direction.x / directionLength : 0;
   const directionZ = directionLength > 0 ? direction.z / directionLength : 0;
   const targetSpeed = magnitude > 0.05 ? (sprint ? 5.8 : 2.6) * magnitude : 0;
-  if (magnitude > 0.05) p.heading = Math.atan2(direction.x, direction.z);
-
+  const targetHeading = magnitude > 0.05 ? Math.atan2(directionX, directionZ) : p.heading;
+  let distanceTravelled = 0;
   for (let i = 0; i < steps; i++) {
-    p.speed += (targetSpeed - p.speed) * Math.min(1, subDt * (targetSpeed > p.speed ? 6 : 10));
+    const accelerating = targetSpeed > p.speed;
+    const rate = accelerating ? (sprint ? 8.5 : 6.5) : magnitude > 0.05 ? 7 : 5.5;
+    p.speed += Math.max(-rate * subDt, Math.min(rate * subDt, targetSpeed - p.speed));
     if (magnitude > 0.05) {
-      tryMove(p, directionX * p.speed * subDt, directionZ * p.speed * subDt);
-    } else if (p.speed > 0.05) {
+      const delta = Math.atan2(Math.sin(targetHeading - p.heading), Math.cos(targetHeading - p.heading));
+      const turnRate = p.speed < 0.6 ? 12 : targetSpeed > 3.8 ? 7.5 : 10;
+      const turn = Math.max(-turnRate * subDt, Math.min(turnRate * subDt, delta));
+      p.heading = Math.atan2(Math.sin(p.heading + turn), Math.cos(p.heading + turn));
+    }
+    if (p.speed > 0.001) {
+      const x = p.x, z = p.z;
       tryMove(p, Math.sin(p.heading) * p.speed * subDt, Math.cos(p.heading) * p.speed * subDt);
+      distanceTravelled += Math.hypot(p.x - x, p.z - z);
     }
   }
+  return dt > 0 ? distanceTravelled / dt : 0;
 }
 
 export function insideDoghouse(x: number, z: number, y: number) {

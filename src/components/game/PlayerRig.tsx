@@ -40,11 +40,11 @@ export function PlayerRig() {
       const fx = -Math.sin(input.yaw), fz = -Math.cos(input.yaw);
       const mx = fx * fy + -fz * rx, mz = fz * fy + fx * rx;
       const sprint = input.sprint || k.has("ShiftLeft") || k.has("ShiftRight");
-      advancePlayerMovement(player, { x: mx, z: mz }, !greeting && sprint, dt);
+      const movementSpeed = advancePlayerMovement(player, { x: mx, z: mz }, !greeting && sprint, dt);
       if (greetingPending.current && player.speed < 0.25) { greetingPending.current = false; greetingTime.current = 1.6; }
       if (greetingTime.current > 0) greetingTime.current = Math.max(0, greetingTime.current - dt);
-      p.x = player.x; p.y = player.y; p.z = player.z; p.heading = player.heading; p.speed = player.speed;
-      p.anim = greetingTime.current > 0 ? "wave" : player.speed < 0.25 ? "idle" : player.speed > 3.8 ? "run" : "walk";
+      p.x = player.x; p.y = player.y; p.z = player.z; p.heading = player.heading; p.speed = movementSpeed;
+      p.anim = greetingTime.current > 0 ? "wave" : movementSpeed < 0.25 ? "idle" : movementSpeed > 3.8 ? "run" : "walk";
       const it = nearestInteractable(player.x, player.y, player.z);
       const key = it ? it.id + it.label() : null;
       if (key !== lastPrompt.current) { lastPrompt.current = key; ui.set({ prompt: it ? { id: it.id, label: it.label() } : null }); }

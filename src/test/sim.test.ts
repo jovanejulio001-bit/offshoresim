@@ -55,9 +55,52 @@ describe("player movement", () => {
     expect(delayed.z).toBeLessThan(20);
   });
 
+  it("accelerates into a walk and brakes without an instant stop", () => {
+    const p = { x: 11, y: 0, z: 20, heading: Math.PI, speed: 0 };
+
+    advancePlayerMovement(p, { x: 0, z: -1 }, false, 0.1);
+    const earlySpeed = p.speed;
+    advancePlayerMovement(p, { x: 0, z: -1 }, false, 0.1);
+    const laterSpeed = p.speed;
+    advancePlayerMovement(p, { x: 0, z: 0 }, false, 0.1);
+
+    expect(laterSpeed).toBeGreaterThan(earlySpeed);
+    expect(p.speed).toBeGreaterThan(0);
+    expect(p.speed).toBeLessThan(laterSpeed);
+  });
+
+  it("turns the body toward a new direction over several frames", () => {
+    const p = { x: 11, y: 0, z: 20, heading: 0, speed: 2.6 };
+
+    advancePlayerMovement(p, { x: 1, z: 0 }, false, 0.05);
+
+    expect(p.heading).toBeGreaterThan(0);
+    expect(p.heading).toBeLessThan(Math.PI / 2);
+    expect(p.x).toBeGreaterThan(11);
+    expect(p.z).toBeGreaterThan(20);
+  });
+
+  it("takes the short turn across the negative-pi/positive-pi boundary", () => {
+    const p = { x: 11, y: 0, z: 20, heading: -Math.PI + 0.05, speed: 2.6 };
+
+    advancePlayerMovement(p, { x: 0, z: -1 }, false, 0.05);
+
+    expect(Math.abs(Math.abs(p.heading) - Math.PI)).toBeLessThan(0.1);
+  });
+
+  it("reports no locomotion when a collision prevents movement", () => {
+    const p = { x: 18.55, y: 0, z: 10, heading: Math.PI / 2, speed: 2.6 };
+
+    const actualSpeed = advancePlayerMovement(p, { x: 1, z: 0 }, false, 0.1);
+
+    expect(p.x).toBe(18.55);
+    expect(p.speed).toBe(2.6);
+    expect(actualSpeed).toBe(0);
+  });
+
   it("caps diagonal movement at normal walking speed", () => {
     const straight = { x: 11, y: 0, z: 20, heading: Math.PI, speed: 0 };
-    const diagonal = { ...straight };
+    const diagonal = { ...straight, heading: (3 * Math.PI) / 4 };
 
     advancePlayerMovement(straight, { x: 0, z: -1 }, false, 0.25);
     advancePlayerMovement(diagonal, { x: 1, z: -1 }, false, 0.25);
@@ -69,7 +112,7 @@ describe("player movement", () => {
     const walker = { x: 11, y: 0, z: 20, heading: Math.PI, speed: 0 };
     const runner = { ...walker };
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 20; i++) {
       advancePlayerMovement(walker, { x: 0, z: -1 }, false, 0.05);
       advancePlayerMovement(runner, { x: 0, z: -1 }, true, 0.05);
     }

@@ -22,18 +22,23 @@ export function Character({ pose, suit = "#e2611d", hat = "#f4f4f0", pants = "#1
     if (!r || !J.hips) return;
     r.position.set(p.x, p.y, p.z);
     let dh = p.heading - r.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-    r.rotation.y += dh * Math.min(1, dt * 12);
-    const sp = p.speed; phase.current += dt * (p.anim === "run" ? 11 : p.anim === "walk" ? 7.5 : 4);
+    r.rotation.y += dh * (1 - Math.exp(-12 * dt));
+    const sp = Math.max(0, p.speed), locomotion = p.anim === "walk" || p.anim === "run";
+    phase.current += dt * (locomotion ? Math.max(0.4, sp * (p.anim === "run" ? 2.6 : 3.8)) : p.anim === "wave" ? 2.4 : 1.1);
     const ph = phase.current, s = Math.sin(ph), c = Math.cos(ph);
+    const turnRate = Math.max(-5, Math.min(5, dh / Math.max(dt, 1 / 240)));
+    const turnLean = Math.max(-0.16, Math.min(0.16, -turnRate * 0.025));
     // target joint angles
-    type JK = "hipY"|"torsoX"|"lArm"|"rArm"|"lArmZ"|"rArmZ"|"lFore"|"rFore"|"lLeg"|"rLeg"|"lShin"|"rShin"|"headX"|"headY";
-    const T: Record<JK, number> = { hipY: 0.95, torsoX: 0, lArm: 0, rArm: 0, lArmZ: 0.12, rArmZ: -0.12, lFore: -0.15, rFore: -0.15, lLeg: 0, rLeg: 0, lShin: 0, rShin: 0, headX: 0, headY: 0 };
+    type JK = "hipY"|"torsoX"|"torsoY"|"torsoZ"|"lArm"|"rArm"|"lArmZ"|"rArmZ"|"lFore"|"rFore"|"lLeg"|"rLeg"|"lShin"|"rShin"|"headX"|"headY"|"headZ";
+    const T: Record<JK, number> = { hipY: 0.95, torsoX: 0, torsoY: 0, torsoZ: 0, lArm: 0, rArm: 0, lArmZ: 0.12, rArmZ: -0.12, lFore: -0.15, rFore: -0.15, lLeg: 0, rLeg: 0, lShin: 0, rShin: 0, headX: 0, headY: 0, headZ: 0 };
     const a = p.anim;
     if (a === "walk" || a === "run") {
-      const run = a === "run", k = Math.min(1, sp / (run ? 6 : 2.5)), amp = (run ? 0.95 : 0.55) * k;
-      T.lLeg = s * amp; T.rLeg = -s * amp; T.lShin = Math.max(0, -c) * amp * 1.5; T.rShin = Math.max(0, c) * amp * 1.5;
-      T.lArm = -s * amp * 0.9; T.rArm = s * amp * 0.9; T.lFore = run ? -1.3 : -0.35; T.rFore = run ? -1.3 : -0.35;
-      T.torsoX = run ? 0.22 : 0.05; T.hipY = 0.95 + Math.abs(s) * (run ? 0.07 : 0.03);
+      const run = a === "run", progress = Math.min(1, sp / (run ? 5.8 : 2.6)), gait = progress * progress * (3 - 2 * progress);
+      const amp = (run ? 0.92 : 0.5) * gait, lift = Math.abs(Math.sin(ph * 2)) * (run ? 0.055 : 0.018) * gait;
+      T.lLeg = s * amp; T.rLeg = -s * amp; T.lShin = Math.max(0, -c) * amp * (run ? 1.5 : 1.05); T.rShin = Math.max(0, c) * amp * (run ? 1.5 : 1.05);
+      T.lArm = -s * amp * 0.78; T.rArm = s * amp * 0.78;
+      T.lFore = (run ? -0.95 : -0.28) + Math.max(0, s) * 0.18 * gait; T.rFore = (run ? -0.95 : -0.28) + Math.max(0, -s) * 0.18 * gait;
+      T.torsoX = run ? 0.2 : 0.045; T.torsoY = -s * 0.025 * gait; T.torsoZ = turnLean; T.hipY = 0.95 + lift; T.headX = run ? 0.03 : 0; T.headZ = -turnLean * 0.25;
     } else if (a === "sit") {
       T.hipY = 0.62; T.lLeg = -1.5; T.rLeg = -1.5; T.lShin = 1.5; T.rShin = 1.5; T.lArm = -0.7; T.rArm = -0.9 + Math.sin(ph * 0.7) * 0.15; T.lFore = -0.8; T.rFore = -0.7; T.torsoX = 0.08;
     } else if (a === "operate") {
@@ -45,13 +50,13 @@ export function Character({ pose, suit = "#e2611d", hat = "#f4f4f0", pants = "#1
     } else if (a === "rack") {
       T.lArm = -2.2 + s * 0.5; T.rArm = -2.0 + s * 0.5; T.lFore = -0.4; T.rFore = -0.4; T.torsoX = -0.05 + s * 0.08;
     } else if (a === "wave") {
-      T.rArm = -2.6; T.rArmZ = -0.4 + s * 0.4; T.rFore = -0.5;
+      T.rArm = -2.6; T.rArmZ = -0.45 + Math.sin(ph * 2.6) * 0.3; T.rFore = -0.7 + Math.sin(ph * 2.6) * 0.2; T.torsoX = 0.02; T.headY = Math.sin(ph * 0.4) * 0.08;
     } else {
-      T.torsoX = Math.sin(ph * 0.5) * 0.02; T.hipY = 0.95 + Math.sin(ph * 0.5) * 0.006; T.headY = Math.sin(ph * 0.13) * 0.4;
+      T.torsoX = Math.sin(ph * 0.45) * 0.012; T.torsoZ = Math.sin(ph * 0.31) * 0.01; T.hipY = 0.95 + Math.sin(ph * 0.5) * 0.006; T.headY = Math.sin(ph * 0.23) * 0.08;
     }
-    const C = cur.current, k = Math.min(1, dt * 10);
+    const C = cur.current, k = 1 - Math.exp(-12 * dt);
     for (const key of Object.keys(T) as JK[]) C[key] = lerp(C[key] ?? T[key], T[key], k);
-    J.hips.position.y = C["hipY"]!; J.torso.rotation.x = C["torsoX"]!; J.head.rotation.set(C["headX"]!, C["headY"]!, 0);
+    J.hips.position.y = C["hipY"]!; J.torso.rotation.set(C["torsoX"]!, C["torsoY"]!, C["torsoZ"]!); J.head.rotation.set(C["headX"]!, C["headY"]!, C["headZ"]!);
     J.lArm.rotation.set(C["lArm"]!, 0, C["lArmZ"]!); J.rArm.rotation.set(C["rArm"]!, 0, C["rArmZ"]!);
     J.lFore.rotation.x = C["lFore"]!; J.rFore.rotation.x = C["rFore"]!;
     J.lLeg.rotation.x = C["lLeg"]!; J.rLeg.rotation.x = C["rLeg"]!; J.lShin.rotation.x = C["lShin"]!; J.rShin.rotation.x = C["rShin"]!;
